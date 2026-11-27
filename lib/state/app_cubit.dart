@@ -1,0 +1,89 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../data/repository.dart';
+import '../models.dart';
+
+enum AuthStatus { unknown, signedOut, signedIn }
+
+/// Who is signed in, plus display settings kept on this phone.
+class AppState {
+  const AppState({
+    this.status = AuthStatus.unknown,
+    this.profile,
+    this.darkMode = false,
+    this.largeText = false,
+    this.malay = false,
+  });
+
+  final AuthStatus status;
+  final UserProfile? profile;
+  final bool darkMode;
+  final bool largeText;
+  final bool malay;
+
+  bool get loggedIn => status == AuthStatus.signedIn && profile != null;
+  Role get role => profile?.role ?? Role.customer;
+  String get name => profile?.name ?? '';
+  String get email => profile?.email ?? '';
+  bool get proPlan => profile?.proPlan ?? false;
+  String get initials => profile?.initials ?? '?';
+
+  AppState withProfile(AuthStatus status, UserProfile? profile) =>
+      AppState(status: status, profile: profile, darkMode: darkMode, largeText: largeText, malay: malay);
+
+  AppState copyWith({bool? darkMode, bool? largeText, bool? malay}) => AppState(
+    status: status,
+    profile: profile,
+    darkMode: darkMode ?? this.darkMode,
+    largeText: largeText ?? this.largeText,
+    malay: malay ?? this.malay,
+  );
+}
+
+class AppCubit extends Cubit<AppState> {
+  AppCubit(this._auth) : super(const AppState());
+
+  final AuthRepository _auth;
+
+  /// Picks up a saved session so users stay signed in between launches.
+  Future<void> restoreSession() async {
+    final profile = await _auth.restoreSession();
+    emit(state.withProfile(profile == null ? AuthStatus.signedOut : AuthStatus.signedIn, profile));
+  }
+
+  /// Throws [AppException] with a message for the user when sign-in fails.
+  Future<UserProfile> signIn(String email, String password) async {
+    final profile = await _auth.signIn(email: email, password: password);
+    emit(state.withProfile(AuthStatus.signedIn, profile));
+    return profile;
+  }
+
+  Future<SignUpResult> signUp({
+    required String name,
+    required String email,
+    required String password,
+    required Role role,
+  }) async {
+    final result = await _auth.signUp(name: name, email: email, password: password, role: role);
+    if (result.profile != null) emit(state.withProfile(AuthStatus.signedIn, result.profile));
+    return result;
+  }
+
+  Future<void> signOut() async {
+    try {
+      await _auth.signOut();
+    } finally {
+      emit(state.withProfile(AuthStatus.signedOut, null));
+    }
+  }
+
+  Future<void> setProPlan(bool value) async {
+    await _auth.setProPlan(value);
+    final p = state.profile;
+    if (p != null) emit(state.withProfile(state.status, p.copyWith(proPlan: value)));
+  }
+
+  void setDarkMode(bool value) => emit(state.copyWith(darkMode: value));
+  void setLargeText(bool value) => emit(state.copyWith(largeText: value));
+  void setMalay(bool value) => emit(state.copyWith(malay: value));
+}
