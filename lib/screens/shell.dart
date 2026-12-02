@@ -4,6 +4,7 @@ import '../l10n.dart';
 import '../models.dart';
 import 'ai_check.dart';
 import 'dashboard.dart';
+import 'home.dart';
 import 'orders.dart';
 import 'products.dart';
 import 'profile.dart';
@@ -36,11 +37,12 @@ class _RoleShellState extends State<RoleShell> {
   int _index = 0;
 
   List<_Dest> get _dests => switch (widget.role) {
-    Role.customer => const [
-      _Dest(Icons.receipt_long_outlined, Icons.receipt_long, 'Orders', 'Pesanan', OrdersScreen()),
-      _Dest(Icons.storefront_outlined, Icons.storefront, 'Shop', 'Kedai', QuoteScreen()),
-      _Dest(Icons.qr_code_scanner_outlined, Icons.qr_code_scanner, 'Verify', 'Sahkan', VerifyShopScreen()),
-      _Dest(Icons.person_outline, Icons.person, 'Profile', 'Profil', ProfileScreen()),
+    Role.customer => [
+      _Dest(Icons.home_outlined, Icons.home, 'Home', 'Utama', HomeScreen(onGo: (i) => setState(() => _index = i))),
+      const _Dest(Icons.receipt_long_outlined, Icons.receipt_long, 'Orders', 'Pesanan', OrdersScreen()),
+      const _Dest(Icons.storefront_outlined, Icons.storefront, 'Shop', 'Kedai', QuoteScreen()),
+      const _Dest(Icons.qr_code_scanner_outlined, Icons.qr_code_scanner, 'Verify', 'Sahkan', VerifyShopScreen()),
+      const _Dest(Icons.person_outline, Icons.person, 'Profile', 'Profil', ProfileScreen()),
     ],
     Role.owner => const [
       _Dest(Icons.dashboard_outlined, Icons.dashboard, 'Dashboard', 'Papan', DashboardScreen()),

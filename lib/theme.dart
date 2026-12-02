@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-const kBrandBlue = Color(0xFF1F5AA6);
+const kBrandBlue = Color(0xFF0B2F6B); // navy
+const kBrandCyan = Color(0xFF0E7490);
 const kPayPalYellow = Color(0xFFFFC439);
 
 /// One Material 3 colour scheme and text theme for the whole app.
@@ -15,8 +16,15 @@ ThemeData buildTheme(Brightness brightness) {
     // Pale blue containers, as in the mockups.
     scheme = scheme.copyWith(
       primary: kBrandBlue,
+      onPrimary: Colors.white,
       primaryContainer: const Color(0xFFD6E3FF),
       onPrimaryContainer: const Color(0xFF0B2F63),
+      secondary: kBrandCyan,
+      onSecondary: Colors.white,
+      secondaryContainer: const Color(0xFFCFF4FA),
+      onSecondaryContainer: const Color(0xFF053C4A),
+      surface: const Color(0xFFF4F8FB),
+      surfaceContainerLowest: Colors.white,
     );
   }
   final rounded12 = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
@@ -48,6 +56,11 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(minimumSize: const Size(48, 48))),
     chipTheme: ChipThemeData(shape: rounded12),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: scheme.surfaceContainerLowest,
+      indicatorColor: scheme.secondaryContainer,
+      labelTextStyle: WidgetStatePropertyAll(TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: scheme.onSurface)),
+    ),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
   );
 }

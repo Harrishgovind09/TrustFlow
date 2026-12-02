@@ -9,6 +9,7 @@ import 'package:trustflow/screens/ai_check.dart';
 import 'package:trustflow/screens/checkout.dart';
 import 'package:trustflow/screens/dashboard.dart';
 import 'package:trustflow/screens/documents.dart';
+import 'package:trustflow/screens/home.dart';
 import 'package:trustflow/screens/login.dart';
 import 'package:trustflow/screens/map.dart';
 import 'package:trustflow/screens/orders.dart';
@@ -70,6 +71,7 @@ ShopCubit _shopWithCart() => _demoShop()
 void main() {
   final screens = <String, Widget Function()>{
     'login': () => const LoginScreen(),
+    'home': () => HomeScreen(onGo: (_) {}),
     'orders': () => const OrdersScreen(),
     'owner orders': () => const OrdersScreen(ownerMode: true),
     'e-invoice': () => const DocumentsScreen(orderId: 'TF-0142'),
